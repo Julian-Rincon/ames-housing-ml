@@ -40,7 +40,7 @@
 | **v3 (individual)** | Re-engineered the academic monolith into an **event-driven AWS pipeline** (S3 → Lambda → EC2 → Lambda → SageMaker), rebuilt the dataset from **real public sources**, and shipped a **RAG agent API + web app** on a public URL. |
 | **Data** | 2,930 real sales (De Cock 2006–2010) joined by parcel ID to the **2024 Ames City Assessor roll** (18,078 parcels), price-indexed to 2026 dollars with the **FHFA HPI**, geolocated, plus Zillow ZHVI. |
 | **Models** | XGBoost AVM (5-fold out-of-fold **R²(log) = 0.921 · MAPE 7.8 %**), K-Means market states, MDP Value Iteration, tabular Q-Learning, PyTorch **Double DQN**, decision rule selected on a held-out validation split. |
-| **Engineering** | boto3 IaC, self-terminating EC2 with cost guards, SageMaker Spot with checkpoints, idempotent runs, stdlib-only inference in Lambda that reproduces the models **exactly**, 197 tests, GitHub Actions CI. |
+| **Engineering** | boto3 IaC, self-terminating EC2 with cost guards, SageMaker Spot with checkpoints, idempotent runs, stdlib-only inference in Lambda that reproduces the models **exactly**, 197 tests (collected 2026-12-18), GitHub Actions CI. |
 
 > 🇪🇸 **Resumen:** SAVI empezó como proyecto académico en equipo (v1–v2) y en la **v3** lo convertí, de forma individual, en un sistema cloud-native en AWS con datos reales de Ames, un pipeline orientado a eventos, evaluación estadística honesta y un **agente RAG** desplegado con interfaz web pública.
 
@@ -221,6 +221,8 @@ handler runs in the browser on [Pyodide](https://pyodide.org) and the page's `/a
 
 ## 📊 Results — measured honestly
 
+**Dates.** Test count: 197 collected on 2026-12-18 in a fresh Python 3.15 virtualenv (141 pipeline + 56 API). Model and RL figures: recorded in the repository on 2026-10-02 (SAVI v3, local run on the same data as AWS).
+
 **Valuation model (AVM).** Real sales only, prices in 2026Q2 dollars, 5-fold cross-validation with out-of-fold predictions:
 
 | Model | R² (log) | R² (USD) | MAE | MAPE |
@@ -243,7 +245,7 @@ handler runs in the browser on [Pyodide](https://pyodide.org) and the page's `/a
 
 ## 🛠️ Engineering quality
 
-- **197 automated tests** (141 pipeline + 56 API): reward semantics, MDP/VI/QL, Double-DQN targets, checkpoint resume, Lambda handlers with `botocore.Stubber`, EC2 boot scripts with stubbed `aws`/`shutdown`, IaC dry-run, and end-to-end runs on real data.
+- **197 automated tests** (141 pipeline + 56 API, collected on 2026-12-18): reward semantics, MDP/VI/QL, Double-DQN targets, checkpoint resume, Lambda handlers with `botocore.Stubber`, EC2 boot scripts with stubbed `aws`/`shutdown`, IaC dry-run, and end-to-end runs on real data.
 - **CI** on GitHub Actions (Python 3.11 + 3.12): shellcheck, tests, Lambda package build, deployment dry-run; actions pinned by SHA.
 - **Infrastructure as code** with boto3: idempotent `deploy.py` (with `--dry-run`), `teardown.py`, least-privilege IAM documents.
 - **Cost and safety guards**: EC2 with no inbound ports (SSM only) and a guaranteed `trap`-based shutdown, SageMaker Spot with S3 checkpoints, 30-day artifact lifecycle, 14-day log retention, API secrets in SSM SecureString.
